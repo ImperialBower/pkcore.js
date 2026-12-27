@@ -147,17 +147,16 @@ package you install stays plain `pkcore`.
 
 It needs three things:
 
-- a **public** repository — `npm publish --provenance` will not run from a
-  private one;
-- an `NPM_TOKEN` repository secret;
-- a repository environment named `npm`.
+- a **public** repository — npm provenance does not work from a private one;
+- a repository environment named `npm`;
+- a trusted publisher on npmjs.com for each of the six packages, naming this
+  repository, `publish.yml` and the `npm` environment, with `npm publish`
+  allowed. There is no npm token. See `CLAUDE.md`.
+
+A prerelease version (`0.12.0-rc.1`) publishes under the `next` dist-tag.
 
 `napi artifacts` fails if any target is missing, so a broken matrix leg stops
 the release instead of shipping a partial set.
-
-**Token auth has a deadline.** npm removes direct publishing from access tokens
-around January 2027. After the first release creates the six packages, switch
-each to trusted publishing (OIDC) and delete the token. See `CLAUDE.md`.
 
 ## Install-script free
 

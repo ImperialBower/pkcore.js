@@ -76,7 +76,7 @@ jobs:
       # platform addons to it. That needs contents:write -- with contents:read
       # it fails with "Resource not accessible by integration" (403).
       contents: write
-      id-token: write # npm provenance
+      id-token: write # npm trusted publishing (OIDC) and provenance
     environment:
       name: npm
       url: https://www.npmjs.com/package/@imperialbower/pkcore
@@ -106,10 +106,23 @@ jobs:
           npx napi create-npm-dirs
           npx napi artifacts --output-dir artifacts
 
+      # No npm token: each of the six packages on npmjs.com trusts this
+      # repository, this file name and the `npm` environment, so renaming
+      # either one breaks publishing. Provenance is automatic under OIDC.
+      #
+      # `napi pre-publish` runs a bare `npm publish` per platform package and
+      # cannot pass `--tag`, which npm requires for a prerelease version.
+      # NPM_CONFIG_TAG reaches those child processes and keeps an -rc off
+      # `latest`.
       - name: Publish platform packages and the main package
         run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          case "$version" in
+            *-*) export NPM_CONFIG_TAG=next ;;
+          esac
+          npm --version
           npx napi pre-publish -t npm
-          npm publish --access public --provenance
+          npm publish --access public
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

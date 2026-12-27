@@ -16,7 +16,7 @@ full prose, this bundle for quick, linkable lookup.
 
 # Release & Publishing
 
-* [Release & Publishing](release/) - CI, platform packages, OIDC migration, and repo-wide policies
+* [Release & Publishing](release/) - CI, platform packages, OIDC publishing, and repo-wide policies
 
 # Tooling
 

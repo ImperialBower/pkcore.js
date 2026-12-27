@@ -92,7 +92,7 @@ most common mistake:
 - `artifacts/` and `npm/` are generated during a release and gitignored. Running
   `napi artifacts` locally also copies `.node` files into the repo root; they
   are gitignored too, but delete them or a stub can shadow a real build.
-- `npm publish --provenance` requires a **public** repository. Provenance fails
+- npm provenance requires a **public** repository. Provenance fails
   from a private one.
 
 ## Platform packages are scoped; the root package is not
@@ -119,34 +119,24 @@ Four orphan unscoped packages exist at `0.9.1` from the failed first attempt
 (`pkcore-darwin-arm64`, `-darwin-x64`, `-linux-x64-gnu`, `-linux-arm64-gnu`).
 Nothing references them; deprecate them rather than reuse them.
 
-## Publishing auth: migrate to OIDC before January 2027
+## Publishing auth: trusted publishing (OIDC), no token
 
-`publish.yml` currently authenticates with an `NPM_TOKEN` secret (a granular
-access token). **npm is removing direct publishing from 2FA-bypass tokens around
-January 2027.** After that the token can only stage a publish for a human to
-approve, which does not work unattended.
+`publish.yml` holds no npm credential. Each of the six packages
+(`@imperialbower/pkcore` and the five `@imperialbower/pkcore-<triple>`) needs its
+own trusted publisher on npmjs.com: repository `ImperialBower/pkcore.js`,
+workflow `publish.yml`, environment `npm`, with **`npm publish` allowed**.
 
-Migration, in order:
-
-1. Publish once with the token. This is what first creates the six packages
-   (`pkcore` plus `pkcore-darwin-arm64`, `-darwin-x64`, `-linux-x64-gnu`,
-   `-linux-arm64-gnu`, `-win32-x64-msvc`).
-2. On npmjs.com, set a trusted publisher on **each of the six**: repository
-   `ImperialBower/pkcore.js`, workflow `publish.yml`. Trusted publishing is
-   configured per package, which is why step 1 has to happen first — unless npm
-   has since added pre-registration for packages that do not exist yet, in which
-   case skip straight to step 2 and never make a token.
-3. Delete the `NPM_TOKEN` secret and drop `NODE_AUTH_TOKEN` from `publish.yml`.
-   The `id-token: write` permission is already there, and `--provenance` becomes
-   automatic under OIDC.
-
-Related, already in effect since August 2026: a 2FA-bypass token can no longer
-perform account, package, or organization management. Create and rotate tokens
-interactively on the website with 2FA; it cannot be scripted.
-
-`pkcore.py` uses PyPI trusted publishing already
-(`pkcore.py/.github/workflows/publish.yml`, `permissions: id-token: write`), so
-this ends with both bindings on the same OIDC model.
+- **Do not rename `publish.yml` or the `npm` environment**, and do not add
+  `NODE_AUTH_TOKEN` back. A mismatch only shows up at publish time.
+- npm's default for a new trusted publisher allows only `npm stage publish`.
+  Direct publishing has to be ticked (`--allow-publish` in `npm trust github`).
+- A new trusted publisher expires unless it publishes successfully within
+  2 days, so configure it right before a release.
+- A new platform target means a new package, which needs its first version
+  published interactively before a trusted publisher can be attached.
+- `napi pre-publish` runs a bare `npm publish` per platform package. It cannot
+  pass `--tag`, so the workflow sets `NPM_CONFIG_TAG=next` for prerelease
+  versions; without it npm refuses to publish them.
 
 ## Keep this package free of install scripts
 

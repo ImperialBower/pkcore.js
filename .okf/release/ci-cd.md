@@ -36,7 +36,7 @@ per-platform packages, which are the whole point — see
 rusqlite and zstd, which compile C, so that leg needs a real cross toolchain
 and will not build with plain `cargo --target`.
 
-`npm publish --provenance` requires a **public** repository — it fails from a
+npm provenance requires a **public** repository — it fails from a
 private one.
 
 # Citations

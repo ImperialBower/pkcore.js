@@ -103,7 +103,7 @@ auditing tools.
 | Install-time lifecycle scripts | **None** — zero across all 118 lockfile packages |
 | Git or remote-URL dependencies | **None** |
 | Binary delivery | Prebuilt `.node` addons via `optionalDependencies`, not a postinstall build |
-| Build provenance | `npm publish --provenance` under GitHub Actions (`publish.yml`), on a `v*` tag |
+| Build provenance | Automatic under npm trusted publishing (OIDC) from GitHub Actions (`publish.yml`), on a `v*` tag |
 | Generated bindings | `index.js` and `index.d.ts` are committed, and CI fails on drift via `git diff --exit-code` |
 
 npm v12 turned install-time scripts off by default. Keeping this package free of
