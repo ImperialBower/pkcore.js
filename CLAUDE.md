@@ -181,3 +181,7 @@ npm run typecheck     # tsc --noEmit against the generated index.d.ts
 
 `npm test` requires a build first; it loads the compiled `.node` addon, not the
 Rust source.
+
+## Cross-repository documents
+
+Plans that span repositories are in [`pkdocs`](https://github.com/ImperialBower/pkdocs) (`../pkdocs` when checked out beside this one), not in this repository's own docs.
